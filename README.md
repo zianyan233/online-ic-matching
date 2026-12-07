@@ -1,6 +1,6 @@
 # Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo_DOI-pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24931469.svg)](https://doi.org/10.5281/zenodo.24931469)
 
 **Yuanhongde Wang** · December 7, 2026 · cs.GT / cs.DS · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
@@ -59,6 +59,6 @@ The checkout includes the generated `main.aux` and `main.bbl` so the first pass 
 
 ## Citation and licenses
 
-Use the preferred preprint entry in [CITATION.cff](CITATION.cff). The [Zenodo metadata](.zenodo.json) describes the preprint. Its DOI is pending.
+Use the preferred preprint entry in [CITATION.cff](CITATION.cff) (Zenodo DOI: [`10.5281/zenodo.24931469`](https://doi.org/10.5281/zenodo.24931469)). The [Zenodo metadata](.zenodo.json) describes the preprint.
 
 The manuscript and files in `paper/` are © 2026 Yuanhongde Wang, licensed under [CC BY 4.0](paper/LICENSE). The verification code, certificates, and accompanying repository materials outside `paper/` are covered by the [MIT license](LICENSE).
