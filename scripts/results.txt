@@ -1,0 +1,38 @@
+m n use fairness   favorite LP optimum | full-weight PSF | favorite mix | full-weight IC lower bound | labeled profiles replayed
+2 2 opt  IC  1/2 1/2 0 1/2 4
+2 2 opt  PSF 1/2 1/2 0 1/2 4
+2 2 full IC  1/2 1/2 0 1/2 4
+2 2 full PSF 1/2 1/2 0 1/2 4
+3 2 opt  IC  1/2 1/2 0 1/2 9
+3 2 opt  PSF 1/2 1/2 0 1/2 9
+2 3 opt  IC  7/15 4/9 10/31 14/31 8
+2 3 opt  PSF 4/9 4/9 0 4/9 8
+2 3 full IC  4/9 4/9 0 4/9 8
+2 3 full PSF 4/9 4/9 0 4/9 8
+3 3 opt  IC  7/15 4/9 10/31 14/31 27
+3 3 opt  PSF 4/9 4/9 0 4/9 27
+3 3 full IC  4/9 4/9 0 4/9 27
+3 3 full PSF 4/9 4/9 0 4/9 27
+2 4 opt  IC  3/7 2/5 7/67 27/67 16
+2 4 opt  PSF 2/5 2/5 0 2/5 16
+2 4 full IC  89/216 3/8 27/116 89/232 16
+2 4 full PSF 3/8 3/8 0 3/8 16
+3 4 opt  IC  17/38 2/5 19/189 17/42 81
+3 4 opt  PSF 2/5 2/5 0 2/5 81
+3 4 full IC  12/29 3/8 29/125 48/125 81
+3 4 full PSF 3/8 3/8 0 3/8 81
+4 4 opt  IC  53/118 2/5 59/589 477/1178 256
+4 4 opt  PSF 2/5 2/5 0 2/5 256
+4 4 full IC  17/41 3/8 41/177 68/177 256
+4 4 full PSF 3/8 3/8 0 3/8 256
+Arbitrary incomplete graphs, optional service, exact for every m >= 1
+n 2 IC = PSF = 1/2
+n 3 IC = PSF = 1/3
+n 4 IC = PSF = 1/4
+n 5 IC = PSF = 1/5
+Complete 3x3 optional witness, user rows [[3, 0, 0], [2, 0, 0], [1, 0, 0]]
+Expected reward 200/93 offline optimum 3 ratio 200/279
+Position 1 per-server probabilities 9/31 9/31 9/31 total 27/31
+Position 2 per-server probabilities 11/31 8/31 8/31 total 27/31
+Position 3 per-server probabilities 9/31 9/31 9/31 total 27/31
+All primal, dual and online replay checks passed.

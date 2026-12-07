@@ -1,0 +1,8 @@
+.build/
+__pycache__/
+*.pyc
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk

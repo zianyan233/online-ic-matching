@@ -1,0 +1,37 @@
+\begin{thebibliography}{1}
+
+\bibitem{bjs}
+Niv Buchbinder, Kamal Jain, and Mohit Singh.
+\newblock Secretary problems via linear programming.
+\newblock {\em Mathematics of Operations Research}, 39(1):190--206, 2014.
+\newblock
+  \href{https://doi.org/10.1287/moor.2013.0604}{doi:10.1287/moor.2013.0604}.
+
+\bibitem{september}
+Arghya Chakraborty and Varun Gupta.
+\newblock Arrival-time incentive compatibility in random order online bipartite
+  matching, 2026.
+\newblock September 28.
+  \href{https://arxiv.org/abs/2609.36311v1}{arXiv:2609.36311v1}.
+
+\bibitem{december}
+Arghya Chakraborty and Varun Gupta.
+\newblock Optimal guarantees for online bipartite matching under arrival-time
+  incentive compatibility, 2026.
+\newblock December 3.
+  \href{https://arxiv.org/abs/2612.05194v1}{arXiv:2612.05194v1}.
+
+\bibitem{goyal}
+Mohak Goyal.
+\newblock Secretary matching with vertex arrivals and no rejections.
+\newblock {\em Proceedings of the AAAI Conference on Artificial Intelligence},
+  36(5):5051--5058, 2022.
+\newblock \href{https://arxiv.org/abs/2112.07140}{arXiv:2112.07140}.
+
+\bibitem{kesselheim}
+Thomas Kesselheim, Klaus Radke, Andreas T{\"o}nnis, and Berthold V{\"o}cking.
+\newblock An optimal online algorithm for weighted bipartite matching and
+  extensions to combinatorial auctions.
+\newblock In {\em Algorithms -- ESA 2013}, pages 589--600. Springer, 2013.
+
+\end{thebibliography}

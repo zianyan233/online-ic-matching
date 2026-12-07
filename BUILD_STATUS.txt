@@ -1,0 +1,57 @@
+Local build verified on 2026-12-07
+Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching
+Yuanhongde Wang | ORCID 0009-0002-0915-1481
+
+Manuscript
+  PASS  pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX, each with exit status 0.
+  PASS  All three TeX passes and BibTeX produced zero warnings or errors.
+        Zero undefined references or citations and zero overfull or underfull boxes.
+        The checkout includes generated main.aux and main.bbl for first-pass resolution.
+  PASS  Nine-page PDF. The author, full title, linked ORCID, AI disclosure and
+        main numerical claims were checked in the rendered document.
+  PASS  A clean checkout with the two generated inputs reproduced the PDF,
+        auxiliary file and bibliography byte-for-byte.
+  Tools: pdfTeX 1.40.25 and BibTeX 0.99d (TeX Live 2023/Debian).
+
+Exact computation
+  PASS  26 rational primal-dual certificate triples. All primal equalities,
+        inequalities, signs, dual column inequalities and objectives checked.
+  PASS  1,586 program/profile cases and 34,796 profile/order replays.
+        Reached-state normalization, fairness, threshold rewards and full use checked.
+  PASS  OPENBLAS_NUM_THREADS=1 python3 scripts/verify.py reproduced
+        scripts/results.txt byte-for-byte (diff -u exit 0).
+  PASS  Both the certificate bundle and reference transcript match the read-only
+        probe byte-for-byte. Optional discovery in a separate local copy regenerated
+        both with NumPy 2.5.5 and SciPy 1.18.1. Default replay uses Python 3.12.3
+        and its standard library.
+  PASS  39 additional matrix evaluations across all 13 market/use choices,
+        including all-zero, tied and fractional matrices, met their claimed
+        reward bounds and service/capacity constraints.
+
+Lean
+  PASS  The requested lake env lean invocation exited 0. The supplied project
+        and its mathlib dependency were accessed read-only.
+  PASS  18 theorems, zero warnings, zero proof placeholders.
+        Every theorem reports exactly [propext, Classical.choice, Quot.sound].
+        Rerun stdout/stderr matches lean/verification.log byte-for-byte.
+  Tools: Lean 4.33.1, mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+
+Publication files
+  PASS  CITATION.cff validated against the CFF 1.2.0 schema. PDF, CFF and
+        Zenodo titles and author information agree. Zenodo metadata specifies
+        publication/preprint and cc-by-4.0. Its DOI is pending.
+        The manuscript carries CC BY 4.0. The verification materials carry MIT.
+        Correspondence is a local draft at docs/author_email_draft.md.
+
+Scope
+  The certificate duals prove favorite-only ordinal optima. The paper proves
+  extension to all nonnegative real weights. Three strict ordinary-IC entries
+  are lower bounds. The three-user full-use equality also has a cardinal upper
+  bound. The uniform balanced optimum remains open.
+
+SHA-256
+  a10d09b40cbcf2927352aa776df969278333bc899687738931268e1861349a58  paper/main.pdf
+  817cc3d00a4d8cbe1d98d07e647d1f07bda2d3df9b7a88bebafe71f9cc41bb29  scripts/certificates.json
+  ea6f33ffe13175419d84f6554555cc6260f2192604c2c0d82821a7ff8ca267c6  scripts/results.txt
+  9c2e8f5ec413f49a72092c76ee7670748e88895d02a137b4b8aa1e9b1b16a8a6  lean/OnlineICMatching.lean
+  b074ac61796e43add9da4041e05298d44b59000acb0430facae63d0145f21c72  lean/verification.log

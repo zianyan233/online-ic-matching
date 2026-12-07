@@ -1,0 +1,262 @@
+\documentclass[11pt,letterpaper]{article}
+% Keep the PDF identical across repeated builds with the same TeX installation.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage[margin=1.06in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[bookmarks=false,hidelinks]{hyperref}
+\hypersetup{pdftitle={Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching},
+  pdfauthor={Yuanhongde Wang},pdfsubject={Computer Science and Game Theory; Data Structures and Algorithms},
+  pdfkeywords={online matching, random order, arrival-time incentives, position-server fairness, linear programming}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\OPT}{O}
+\newcommand{\fav}{O_{\mathrm f}}
+\newcommand{\IC}{\mathrm{IC}}
+\newcommand{\PSF}{\mathrm{PSF}}
+\newcommand{\rej}{\bot}
+\raggedbottom
+\title{\vspace{-2.4em}Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching}
+\author{Yuanhongde Wang\thanks{Generative AI assisted with drafting, implementation and formalization.
+The accompanying Python verifier checks the finite certificates and replays the policies in exact arithmetic.
+Lean checks selected algebraic steps. The model, probabilistic proofs and connection between the two verifiers are given in the text.}\\[2pt]
+{\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}}
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Equal service probabilities across arrival positions can leave the platform some discretion over which server each position receives. On complete markets with arbitrary nonnegative weights, we give an arrival-time incentive-compatible policy with guarantee \(14/31\) for three servers and three users, exceeding the sharp position-server fair guarantee \(4/9\). Requiring every server to be used makes both optima exactly \(4/9\). With four servers and four users the guarantees separate in both regimes, at least \(477/1178\) versus \(2/5\) with optional use and at least \(68/177\) versus \(3/8\) with full use. We combine a certified policy based on users' favorite servers with a transportation policy whose reward improves with the weight outside an optimal matching. For arbitrary revealed neighborhoods, including empty ones, the sharp optional guarantee under either fairness condition is \(1/n\) for \(n\) users and any positive number of servers.
+\end{abstract}
+
+\section{What equal service allows}
+
+Ordinary arrival-time incentive compatibility (IC) equalizes the chance of service across positions. Position-server fairness (PSF) equalizes access to each server. The distinction changes the best achievable reward on a complete market as small as three servers and three users.
+
+\begin{theorem}\label{thm:main}
+For every nonnegative real weight matrix on the indicated complete market, the ordinary-IC guarantees below hold against the offline optimum. The PSF column gives the sharp ratios.
+\[
+\begin{array}{llcc}
+\toprule
+\text{Market} & \text{Use of servers} & \text{Ordinary IC} & \text{PSF}\\
+\midrule
+3\times3 & \text{optional} & \ge 14/31 & 4/9\\
+         & \text{every server used} & =4/9 & 4/9\\
+4\times4 & \text{optional} & \ge 477/1178 & 2/5\\
+         & \text{every server used} & \ge 68/177 & 3/8\\
+\bottomrule
+\end{array}
+\]
+\end{theorem}
+
+Chakraborty and Gupta determined the PSF ratios and asked how well ordinary IC can perform on balanced markets~\cite[Sec.~4.3]{december}. The three strict gaps in Theorem~\ref{thm:main} are at least \(2/279\), \(29/5890\) and \(13/1416\), respectively. In the fourth row every user receives a server on every run. All of the improvement there comes from the choice of server. In the second row ordinary IC likewise holds automatically, yet giving up PSF buys no improvement in the worst-case ratio.
+
+\paragraph{Model.}
+Let \(L=[m]\) be the known set of unit-capacity servers. An adversary fixes \(n\) distinct labeled users, their neighborhoods and the weight \(w_{ij}\ge0\) of each feasible edge. The platform knows \(n\). A uniform permutation presents the users, revealing one label and its weighted row per arrival. The platform may reject the arrival or immediately and irrevocably assign one free feasible server. In a complete market every pair is feasible, including pairs of weight zero. With full use all real servers must be assigned on every run. Let \(\OPT\) denote the maximum weight of an offline matching. A guarantee \(c\) means \(\E W\ge c\OPT\) on each fixed instance, including instances of zero optimum. The optimal ratio is the supremum of achievable guarantees.
+
+For a fixed instance \(G\), write \(p_{tj}(G)\) for the probability that position \(t\) receives server \(j\), averaging over the permutation and independent platform coins. Ordinary IC requires \(\sum_jp_{tj}(G)\) to be constant in \(t\). PSF requires this of \(p_{tj}(G)\) for each \(j\). Both allow dependence on \(G\). The incentive interpretation uses a uniform prior over user identities before the choice of position. Under PSF, every fixed vector of utilities for the servers gives equal expected utility across positions. With full use and ordinary IC, every position receives service with probability \(m/n\).
+
+\paragraph{Prior bounds.}
+Buchbinder, Jain and Singh introduced the arrival-time constraint in the secretary problem~\cite{bjs}. Without a service constraint the classical random-order weighted matching guarantee is \(1/e\)~\cite{kesselheim}. For balanced markets in which every user must be matched, Goyal gives an asymptotic unit-capacity guarantee of \(1/5.46\)~\cite{goyal}. Chakraborty and Gupta's September paper treats complete weighted graphs with \(n=km\) and integral \(k\). Its asymptotic guarantees include approximately \(0.162\) when balanced and \(0.0231\) as \(k\) grows, with a separate binary-weight guarantee approaching \(0.071\) for large \(k,m\)~\cite[Thms.~5.1, 6.1 and 7.1]{september}. Their Theorem~4.1 already gives a \(1/n\) upper bound on balanced unweighted graphs with infeasible edges. Section~\ref{sec:incomplete} gives a matching PSF policy and an upper bound for every fixed pair \((m,n)\) when empty neighborhoods are allowed.
+
+On complete graphs with \(1\le m\le n\), their December paper determines the sharp PSF benchmark via
+\begin{equation}\label{eq:rho}
+  \rho_n(p)=\frac{1}{n}\sum_{t=1}^n\min\{tp,1-(t-1)p\},\qquad 0\le p\le 1/n.
+\end{equation}
+For a prescribed common per-server probability \(p\) on every instance, the sharp ratio is \(\rho_n(p)\). Even allowing each server an instance-dependent probability, the optional optimum is \(\max_p\rho_n(p)=\rho_n(1/D_n^*)\), where
+\(D_n^*=\max\{n,\,2\lceil\sqrt{n(n-1)/2}\rceil-1\}\).
+Full use gives \(\rho_n(1/n)=\lfloor(n+1)^2/4\rfloor/n^2\).
+Over all sizes the respective limiting guarantees \(1-1/\sqrt2\) and \(1/4\) are sharp even for ordinary IC because the class includes a single server. For integer server capacities totaling at most \(n\), their full-use extension guarantees \(\max\{1/4,1-\pi/(2\sqrt{B_{\min}})\}\), where \(B_{\min}\) is the smallest capacity~\cite[Sec.~5]{december}. Here each server has one unit.
+
+\paragraph{Proof strategy.}
+A row's largest weight singles out a favorite server. On instances where nearly all weight belongs to an optimal matching, learning how to allocate favorites suffices. Complementary instances have appreciable weight outside the optimum. On these, the first and sometimes the last assignment of the transportation policy earn more than its usual guarantee accounts for. A single mixing probability balances the two bounds. The upper bound for three users takes a different route. It forces a choice between a large reward and a still larger one and uses first-position service to bound the probability that their common server survives.
+
+\section{A finite program for allocating favorites}\label{sec:lp}
+
+Choose the favorite \(f_i\) of each row by maximum weight, breaking ties by server label. Order the users by decreasing favorite value, breaking ties by user label. For analysis we number them \(1,\ldots,n\) in this order. The algorithm can compare any two \emph{seen} rows. It observes only their favorites and relative ranks in this branch. In the favorite-only reward calculation, assigning any other server confers service and earns zero. Write \(F=(f_1,\ldots,f_n)\) and let \(v_i\) be the favorite value.
+
+\paragraph{Prefix variables.}
+The ordered list \(C\) gives the favorites in the current set of seen users, sorted by rank. It does not encode the order in which they arrived. Let \(q(C,H)\) be the probability that the free set is \(H\) after processing a uniform order of this set. Initially \(q(\varnothing,L)=1\). Write \(C^{-i}\) for deletion of entry \(i\). Given that entry \(i\) arrived last in \(C\), let \(x(C,i,H,a)\) be the joint mass of the preceding free set \(H\) and action \(a\). An action takes \(a\in H\) or rejects with \(a=\rej\). Write \(H-a=H\) for rejection and \(H-a=H\setminus\{a\}\) otherwise. With \(t=|C|\), the nonnegative variables satisfy
+\begin{align}
+  \sum_a x(C,i,H,a)&=q(C^{-i},H),\label{eq:kernel}\\
+  t q(C,K)&=\sum_{\substack{i,H,a\\H-a=K}}x(C,i,H,a).\label{eq:inflow}
+\end{align}
+Full use permits only states and actions with \(|H-a|\le n-t\). Before any action at most \(t-1\) servers can have been used. To implement the policy, draw \(a\) with probability \(x(C,i,H,a)/q(C^{-i},H)\) at a reached state. Equation~\eqref{eq:inflow} follows by conditioning on the uniform last rank and proves inductively that every reached state's denominator is positive.
+
+\paragraph{Position and reward constraints.}
+For a fixed full profile \(F\), the pair consisting of a size-\(t\) prefix set \(I\subseteq[n]\) and its last member \(u\in I\) has probability
+\(\lambda_t=(t-1)!(n-t)!/n!\). Write \(F_I\) for its rank-ordered sublist and \(i_I(u)\) for the rank of \(u\) in that sublist. Set
+\[
+ P(I,u,j)=\sum_H x(F_I,i_I(u),H,j),\qquad
+ p_{tj}=\lambda_t\!\!\sum_{|I|=t}\sum_{u\in I}P(I,u,j).
+\]
+Illegal actions contribute zero. Summing over the possible prefixes of user \(u\) gives its probability of receiving its favorite,
+\[
+ g_u(F)=\sum_{I\ni u}\lambda_{|I|}P(I,u,f_u).
+\]
+Impose ordinary IC or PSF on these \(p_{tj}\) separately for every \(F\). The objective maximizes \(a_0\) subject to
+\begin{equation}\label{eq:threshold}
+    \sum_{i=1}^k g_i(F)\ \ge\ a_0\,d_k(F),\qquad
+    d_k(F)=|\{f_1,\ldots,f_k\}|,\quad 1\le k\le n .
+\end{equation}
+
+\begin{lemma}\label{lem:ordinal}
+The optimum of this finite program is the optimal guarantee for the favorite-only ordinal problem. A feasible solution of value \(a_0\) earns at least \(a_0\fav\) in favorite reward, where \(\fav\) is the offline optimum using only favorite edges.
+\end{lemma}
+\begin{proof}
+Set \(v_{n+1}=0\). Multiply the \(k\)-th inequality by \(v_k-v_{k+1}\) and sum. The left side becomes \(\sum_i v_i g_i(F)\). Each server on the right contributes at every threshold from its first occurrence onward, giving exactly its largest requesting value. Summing these values gives \(\fav\). Conversely, use strictly ordered values tending to one on ranks \(1,\ldots,k\) and to zero afterwards. An ordinal policy has the same \(g_i\) along this sequence, and a guarantee \(a_0\) implies~\eqref{eq:threshold} in the limit.
+
+Any policy that uses the ordered history of relative ranks and favorite labels induces \(x\) by averaging over uniform earlier orders and its coins. Conditional on the last rank, earlier observations have exactly the law on the shorter list. Thus its masses satisfy~\eqref{eq:kernel}--\eqref{eq:inflow} even with private memory. Conversely the conditional action rule above reconstructs the required marginals. Simultaneously permuting all server labels preserves feasibility and the objective. Averaging over those permutations justifies identifying variables in the same orbit in the computation.
+\end{proof}
+
+For comparison, on a finite domain of \emph{labeled weighted} rows one can use an ordered history \(h\) and masses \(X(h,H,a)\). The sum over \(a\) is the initial free-set indicator at the first row, and thereafter is the sum of preceding action masses that leave \(H\). Sharing each prefix across its possible completions enforces nonanticipation. Averaging over all orders of each full input gives linear fairness and performance constraints. Real-valued rows make this unrestricted program infinite. The finite duals certify optima for Lemma~\ref{lem:ordinal}'s information model.
+
+\section{A guarantee for every weight matrix}\label{sec:weights}
+
+Fix a complete instance and an offline optimum matching \(M\). Put \(S=\sum_{i,j}w_{ij}\) and \(U=S-\OPT\). The variable \(U\) measures exactly the total weight of edges outside \(M\).
+
+\begin{lemma}\label{lem:charge}
+The favorite policy's expected reward \(W_{\mathrm f}\) on the original weights satisfies \(W_{\mathrm f}\ge a_0(\OPT-U)\).
+\end{lemma}
+\begin{proof}
+Keep the edges of \(M\) that are their row's chosen favorite. Charge every discarded edge to its row's favorite. The charged edge lies outside \(M\), has at least the discarded weight, and is charged by only one row. The total discarded weight is at most \(U\). The kept edges form a feasible favorite matching, so \(\fav\ge\OPT-U\). Lemma~\ref{lem:ordinal} bounds the reward on favorites. All other assignments have nonnegative weight.
+\end{proof}
+
+\paragraph{Transportation policy.}
+For \(D\ge n\ge m\), add \(D-m\) zero-weight dummy servers. A dummy assignment means rejection. Immediately before the \(t\)-th allocation there are \(h=D-t+1\) free servers. On the rectangle of the \(t\) seen users and these \(h\) servers, maximize the weight of a nonnegative array with user sums \(1/t\) and server sums \(1/h\). Choose an optimizer using only these two sets, for example by a fixed lexicographic tie rule. For the arriving user draw a server from its row multiplied by \(t\). The policy is the scaled transportation rule of Chakraborty and Gupta~\cite[Sec.~3]{december}.
+
+\begin{lemma}\label{lem:baseline}
+This policy gives every real server probability \(1/D\) at each position. Its expected reward satisfies
+\begin{equation}\label{eq:surplus}
+  W_{\mathrm B}\ge b\OPT+\beta U,\qquad
+  b=\rho_n(1/D),\quad
+  \beta=\frac{1+\mathbf1_{\{D=n,\ n\ge2\}}}{nD}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Conditional on a fixed set of the first \(t\) users and the identity of its last member, the preceding free set is uniform among the \(h\)-subsets of the \(D\) servers. For \(t=1\) it is the entire set. For the induction, remove the designated last user. The earlier prefix has uniform order on the remaining users. Given the unordered prefix and the free set before an allocation, its last user is therefore uniform within the prefix. Averaging its scaled row over the \(t\) users selects each of the \(h\) free servers with probability \(1/h\). This leaves a uniform \((h-1)\)-subset conditional on the unordered prefix, proving the next induction step. In particular, the probability of using a given server at time \(t\) is \((h/D)/h\).
+
+Conditional on the rectangle, the expected step reward equals its transportation objective. Give each edge of \(M\) in the rectangle mass \(\min(1/t,1/h)\). Its endpoints are disjoint. The residual marginals are nonnegative, have equal totals and can be completed on the complete rectangle. Each optimal edge survives in the rectangle with probability \((t/n)(h/D)\). Thus the step contributes at least \(\OPT\min(t,h)/(nD)\). Summing gives \(b\OPT\) by~\eqref{eq:rho}.
+
+At \(t=1\), the user and server are independent and uniform, and the actual reward contribution is \(S/(nD)\). This gains \(U/(nD)\) over the step bound. If \(D=n\) and \(n\ge2\), the last step also pairs a uniform user with an independent uniform server. It supplies a second, distinct gain of \(U/(nD)\). This proves~\eqref{eq:surplus}. A single positive edge attains the usual \(b\OPT\) term exactly, since its maximum feasible mass in a surviving rectangle is \(\min(1/t,1/h)\).
+\end{proof}
+
+\begin{proposition}\label{prop:mix}
+If \(a_0>b\), choose the favorite policy with probability \(\alpha=\beta/(a_0+\beta)\) and the transportation policy otherwise, before the first arrival. The resulting ordinary-IC guarantee is \(c=(1-\alpha)b+\alpha a_0\). With \(D=n\) and a full-use favorite policy, every real server is used.
+\end{proposition}
+\begin{proof}
+The lower bound from Lemmas~\ref{lem:charge} and~\ref{lem:baseline} is \(c\OPT+[(1-\alpha)\beta-\alpha a_0]U\). The bracket vanishes. Each branch equalizes position service probabilities on this very instance, so the mixture does too. With \(D=n\) all \(D\) servers are exhausted after the last arrival.
+\end{proof}
+
+If \(a_0=b\) we simply use the transportation policy. The inputs to Proposition~\ref{prop:mix} for the three strict balanced separations are
+\[
+\begin{array}{lrrrrrr}
+\toprule
+ & D & b & \beta & a_0 & \alpha & c\\
+\midrule
+3\times3\text{ optional} & 3 &4/9&2/9&7/15&10/31&14/31\\
+4\times4\text{ optional} & 5 &2/5&1/20&53/118&59/589&477/1178\\
+4\times4\text{ full use} & 4 &3/8&1/8&17/41&41/177&68/177\\
+\bottomrule
+\end{array}
+\]
+For an explicit service matrix, take the three rows \((3,0,0),(2,0,0),(1,0,0)\). With the supplied optional certificate the mixed policy has
+\[
+ (p_{tj})=\frac1{31}
+ \begin{pmatrix}9&9&9\\11&8&8\\9&9&9\end{pmatrix}.
+\]
+Every row sums to \(27/31\), while the second position is more likely to receive the valuable server. The expected reward is \(200/93\) and the offline reward is \(3\). This instance displays the service marginals. The guarantee \(14/31\) follows from the two lemmas for the entire weight domain.
+
+\section{Upper bounds with observed numerical rewards}\label{sec:upper}
+
+The sharp PSF ratios in Theorem~\ref{thm:main} are due to Chakraborty and Gupta~\cite[Thms.~4.3 and 4.5]{december}. We give the coupling that explains why their bound applies to unrestricted cardinal policies and why ordinary IC calls for another argument.
+
+\paragraph{Projection under PSF.}
+Give positive weights to edges of a single server \(u\) and zero weights everywhere else. Keeping just assignments to \(u\) preserves reward, and PSF makes the probability of using \(u\) constant across positions on each input. When all values at \(u\) are \(z>0\), denote this common probability by \(p(z)\). Capacity implies \(p(z)\le1/n\), with equality under full use.
+
+Independently of the order, change one uniformly chosen user's value to \(Kz\), \(K>1\). Average over this user's label. By PSF there is again a common use probability \(\bar p\), which the first observation determines as \(((n-1)p(z)+p(Kz))/n\). Let \(s_t\) be the conditional probability of giving \(u\) to the high user when that user is at \(t\). Couple the two runs up to that arrival. Its position is independent of the all-\(z\) run. If it comes after \(t\), the probability of using \(u\) at \(t\) is \(p(z)\). If it comes at \(t\), the probability that \(u\) is still free is \(1-(t-1)p(z)\). Consequently
+\[
+ s_t\le t p(z)+p(Kz)-p(z),\qquad s_t\le 1-(t-1)p(z).
+\]
+For fixed \(K\), boundedness of \(p\) gives a step of a length-\(N\) geometric chain where \(p(Kz)-p(z)\le 1/N\), by telescoping. Averaging the two bounds through their minimum gives a success probability at most \(\rho_n(p(z))+1/N\). A low match adds at most \(1/K\) to normalized reward. Some fixed choice of the high label attains at most the average. Taking \(N,K\) arbitrarily large gives the optional upper bound \(\max_{0\le p\le1/n}\rho_n(p)\) and the full-use bound \(\rho_n(1/n)\). Each is attained by Lemma~\ref{lem:baseline} with the appropriate \(D\). In particular, for \(n=3\) both give \(4/9\), while for \(n=4\) they give \(2/5\) and \(3/8\). Projection discards assignments to the other real servers, so ordinary IC on the original input gives no corresponding equality for \(u\).
+
+\begin{theorem}\label{thm:three}
+On a complete market with three users and \(m\in\{2,3\}\) servers, any full-use ordinary-IC policy has worst-case ratio at most \(4/9\), even if it sees numerical weights and user labels.
+\end{theorem}
+\begin{proof}
+Draw \(X,Y\) independently and uniformly from the \(m\) servers, allowing \(X=Y\). Give three rows a uniform permutation of three distinct user labels. Their sole positive entries have values \(1,b,c\), with \(1<b<c\). The value-1 row requests \(Y\), and the other two request \(X\). These draws are independent of arrival order and coins.
+
+Let \(q(z)\) be the probability that a first row of value \(z\) gets its favorite, averaged over a uniform favorite and label. Let \(h(z)\) be the unconditional probability that the second row gets \(X\) when the first two observations, in order, have values and favorites \((1,Y),(z,X)\). Here the two labels are sampled without replacement. Both functions depend only on revealed information.
+
+Condition on which row is first. If it has value \(c\), the high row succeeds with probability \(q(c)\). If it has value \(b\), high-row success is at most \(1-q(b)\). If the low row is first, compare its observation to a full instance on which all three rows request \(Y\) at value 1. On that instance the first service probability is \(m/3\), by full use and IC. The distribution of the first action transfers to the low-first case. The independent uniform server \(X\) is thus lost with probability \((m/3)/m=1/3\). Conditional on the high row coming next its success probability is \(h(c)\). If the \(b\)-row comes next, the high row succeeds with probability at most \(2/3-h(b)\), the probability that \(X\) survives both decisions. In particular \(h(b)\) already includes survival of the first decision.
+
+Averaging the three cases bounds the probability \(P\) of earning \(c\) by
+\begin{align*}
+ P&\le\frac13\left(q(c)+1-q(b)+\frac{h(c)+2/3-h(b)}{2}\right)\\
+  &=\frac49+\frac{T(c)-T(b)}{6},\qquad T(z)=2q(z)+h(z).
+\end{align*}
+Because \(0\le T\le3\), among the \(N\) consecutive pairs \(b=K^i,c=K^{i+1}\), \(1\le i\le N\), some increment is at most \(3/N\). On every realization \(\OPT\ge c\), and the other rows earn at most \(1+b\) in total. For this pair the mean of the instance-wise ratios is at most \(4/9+1/(2N)+1/K+1/K^2\). Some fixed labeling and server pair has ratio at most this bound. Letting \(N,K\) grow proves the claim.
+\end{proof}
+
+Together with the full-use PSF policy, Theorem~\ref{thm:three} proves the equality in Theorem~\ref{thm:main}. For two users there is a shorter cardinal upper bound. On one valuable server, give the randomly labeled users values \(z,Kz\). If \(q(v)\) denotes the label-averaged probability of taking that server first at value \(v\), high-row success is at most \([q(Kz)+1-q(z)]/2\). The same geometric-chain argument gives a ratio at most \(1/2\) in the worst case, even without a fairness constraint. For \((2,2)\), the PSF policy attains it with full or optional use. For \((3,2)\), choosing one uniform position and serving its favorite earns at least half of \(\OPT\) and is PSF. Full use there exceeds the number of arrivals.
+
+\section{Exact certificates and policy replay}\label{sec:cert}
+
+Table~\ref{tab:ledger} records all 26 programs. Each use regime shown includes an IC program and a PSF program. For every row the PSF ordinal optimum also equals the sharp PSF guarantee on all weights. The IC ordinal optima \(a_0\) determine the mixtures. The final IC columns give all-weight guarantees, with equality exactly where a cardinal upper bound was proved above.
+
+\begin{table}[ht]
+\centering
+\caption{Certified favorite-only optima and all-weight guarantees. In each regime, \(a_0\) is the IC favorite-only optimum and \(b\) is the PSF value. The last column counts orders across the programs in that row.}\label{tab:ledger}
+\small
+\begin{tabular}{@{}lccc@{\hspace{1.7em}}ccc@{\hspace{1.2em}}r@{}}
+\toprule
+ &\multicolumn{3}{c}{Optional use}&\multicolumn{3}{c}{Full use}&\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\((m,n)\)&\(a_0\)&\(b\)&ordinary IC&\(a_0\)&\(b\)&ordinary IC&Replays\\
+\midrule
+\((2,2)\)&\(1/2\)&\(1/2\)&\(=1/2\)&\(1/2\)&\(1/2\)&\(=1/2\)&32\\
+\((3,2)\)&\(1/2\)&\(1/2\)&\(=1/2\)&\multicolumn{3}{c}{infeasible}&36\\
+\((2,3)\)&\(7/15\)&\(4/9\)&\(\ge14/31\)&\(4/9\)&\(4/9\)&\(=4/9\)&192\\
+\((3,3)\)&\(7/15\)&\(4/9\)&\(\ge14/31\)&\(4/9\)&\(4/9\)&\(=4/9\)&648\\
+\((2,4)\)&\(3/7\)&\(2/5\)&\(\ge27/67\)&\(89/216\)&\(3/8\)&\(\ge89/232\)&1,536\\
+\((3,4)\)&\(17/38\)&\(2/5\)&\(\ge17/42\)&\(12/29\)&\(3/8\)&\(\ge48/125\)&7,776\\
+\((4,4)\)&\(53/118\)&\(2/5\)&\(\ge477/1178\)&\(17/41\)&\(3/8\)&\(\ge68/177\)&24,576\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Primal and dual witnesses.}
+Write the orbit-reduced program as \(\max e^\top x\) with \(Ex=d\), \(Ax\le b'\), \(x\ge0\), where \(e\) selects the ratio variable. A certificate consists of \(x\), free equality multipliers \(y\) and nonnegative inequality multipliers \(z\). The verifier reconstructs the matrices from the flow, fairness and threshold equations. In addition to primal feasibility it checks
+\[
+ E^\top y+A^\top z\ge e,\qquad d^\top y+{b'}^\top z=e^\top x.
+\]
+Weak duality then gives the exact optimum. The bundle \texttt{scripts/certificates.json} indexes the sparse rational vectors by \(m,n\), a full-use bit and a PSF bit, in that order. Missing entries in each vector are zero. Floating-point optimization may be used to discover a candidate. Validation uses integer and rational arithmetic throughout.
+
+\paragraph{Replay.}
+For each program, \texttt{scripts/verify.py} takes each of the \(m^n\) labeled favorite profiles and every one of its \(n!\) arrival orders. It starts with mass one on the full free set and propagates the implemented conditional action probabilities along that order. It checks step normalization, terminal exhaustion under full use, positional fairness after averaging over orders, and every threshold reward in~\eqref{eq:threshold}. Across programs this gives 1,586 profile checks and 34,796 profile/order replays. For example, the four \((4,4)\) programs contribute \(4\cdot4^4\cdot4!=24{,}576\). This enumeration tests the implementation of the transition rule separately from multiplication by the LP matrices. The passage from these checks to a guarantee for every nonnegative matrix uses Proposition~\ref{prop:mix}.
+
+The matrix evaluator also computes the expected reward of the transportation branch without sampling. Scale each user's demand to \(h\) and each server's supply to \(t\), enumerate integer shipments by dynamic programming, and divide the objective by \(th\). Integrality of the transportation polytope makes this exact. Average the optimum over the uniform prefix and free sets of Lemma~\ref{lem:baseline}. The Lean file verifies the separation inequalities, the weighted summation of threshold bounds, the charging and mixture algebra, the three-user PSF value, the three-case upper-bound algebra, and the bounded-increment and vanishing-error steps. The certificate checks and the probabilistic arguments have the respective scopes specified above.
+
+\section{Arbitrary revealed neighborhoods}\label{sec:incomplete}
+
+\begin{theorem}\label{thm:incomplete}
+For every \(m,n\ge1\), over the class of all bipartite graphs on \(m\) servers and \(n\) users with arbitrary revealed neighborhoods, the optimal optional ratio is \(1/n\) under either ordinary IC or PSF. This holds for nonnegative weighted edges and also for unweighted edges.
+\end{theorem}
+\begin{proof}
+Choose a uniform position \(T\) before the run. Serve only at \(T\), taking a maximum-weight feasible neighbor when one exists, with a fixed server order for ties. Each server \(j\) has the same probability at every position, namely the number of users choosing \(j\) as their row maximum divided by \(n^2\). Empty rows choose no server. Expected reward is the sum of the row maxima divided by \(n\), counting an empty maximum as zero. Each offline match contributes at most its row maximum, proving the PSF lower bound.
+
+For the upper bound fix a server \(u\). On the unit-weight star with every user's only neighbor \(u\), let \(q\) be the first service probability. IC and capacity imply \(nq\le1\). Now keep just the edge to a uniformly chosen labeled user, isolating the others. With probability \(1/n\) that user comes first. Conditional on this event the first observation has the star's first-observation law. Thus the first service probability averaged over the choice of label is \(q/n\). IC holds for \emph{each fixed label}, so summing its positional equalities and then averaging gives expected total service \(q\). Every such instance has optimum one. Some fixed instance has ratio at most \(q\le1/n\). The upper bound holds under ordinary IC, hence under PSF.
+\end{proof}
+
+The earlier balanced upper bound uses stars and perfect matchings with nonempty user neighborhoods~\cite[Thm.~4.1 and App.~A]{september}. Here the single-edge comparison permits arbitrary rectangular sizes, even a fixed number of servers as \(n\) increases. For example four users and two servers give ratio \(1/4<1-1/\sqrt2\), and five users give \(1/5<1/4\). Completing these graphs with feasible zero edges changes who can receive service, hence changes the incentive constraint. Full use can fail on incomplete graphs even if an offline saturating matching exists. With two servers, a flexible user arriving first and a later singleton user require opposite first decisions in the two instances obtained by switching the singleton's neighbor.
+
+\section{The uniform balanced question}
+
+For a specified use regime let \(C_n\) denote the best ordinary-IC ratio on the complete \(n\times n\) market. The fixed-size question asks for each \(C_n\). The uniform question asks for \(\inf_{n\ge1} C_n\). The three strict bounds in Theorem~\ref{thm:main} show precisely where PSF optimality already loses reward at small sizes. The limiting PSF constants remain valid lower bounds for the balanced infima. Whether ordinary IC improves either constant uniformly over balanced complete markets remains open~\cite[Sec.~4.3]{december}. The exact \(1/n\) result concerns a different input class, where losing a neighbor can eliminate service altogether.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

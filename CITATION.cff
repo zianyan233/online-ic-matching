@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite the preprint when using the results or the accompanying verification code."
+title: "Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  month: 12
+  notes: "Preprint, December 7, 2026."
+  license: CC-BY-4.0

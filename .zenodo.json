@@ -1,0 +1,17 @@
+{
+  "title": "Separating Arrival-Time Incentive Compatibility from Position-Server Fairness in Online Bipartite Matching",
+  "creators": [
+    {"name": "Wang, Yuanhongde", "orcid": "0009-0002-0915-1481"}
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-07",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "description": "Finite complete markets separate ordinary arrival-time incentive compatibility from position-server fairness in random-order online bipartite matching. A rationally certified policy and a transportation argument give guarantees for every nonnegative weight matrix. On three servers and three users the two full-use optima coincide at 4/9. On arbitrary revealed neighborhoods the sharp optional guarantee is 1/n under both conditions.",
+  "keywords": ["online bipartite matching", "arrival-time incentive compatibility", "position-server fairness", "random order", "linear programming", "cs.GT", "cs.DS"],
+  "related_identifiers": [
+    {"identifier": "https://arxiv.org/abs/2612.05194v1", "relation": "cites"},
+    {"identifier": "https://arxiv.org/abs/2609.36311v1", "relation": "cites"}
+  ]
+}
